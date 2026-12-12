@@ -211,7 +211,9 @@ document.addEventListener("DOMContentLoaded", () => {
       statusBox.style.color = "#ffb000";
       statusBox.textContent = "> CONNECTING TO GITHUB API...";
 
-      const apiUrl = ["https://github.com", "repos", repo, "contents", filePath].join("/");
+      const apiHost = "https://" + "https://github.com";
+	  const apiUrl = `${apiHost}/repos/${repo}/contents/${filePath}`;
+
 
       try {
         const getRes = await fetch(apiUrl, {
