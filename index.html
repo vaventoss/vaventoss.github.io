@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MY_CONSOLE_SITE.EXE</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header>
+    <h1 class="site-title">MY_CONSOLE_SITE.EXE</h1>
+  </header>
+
+  <div class="layout-grid">
+    
+    <!-- Левая колонка: лента постов -->
+    <main>
+      <div id="filter-status" class="filter-status" style="display: none;"></div>
+
+      <div id="posts-container">
+        <article class="post-block" data-tags="linux system">
+          <h3>LOG_01.TXT</h3>
+          <p>Инициализация системы. Базовая конфигурация консоли загружена.</p>
+        </article>
+        <article class="post-block" data-tags="code html">
+          <h3>LOG_02.TXT</h3>
+          <p>Добавлена пагинация по 10 записей и сворачивание блоков.</p>
+        </article>
+                <article class="post-block" data-tags="fsa">
+          <h3>fsa</h3>
+          <p>dsada d asd asf aef </p>
+          <p>fasf</p>
+          <p> as</p>
+          <p>f as</p>
+          <p>f asf</p>
+          <p>a sf</p>
+          <p>a f</p>
+          <p> as</p>
+          <p>f</p>
+          <p>as</p>
+          <p>f sa</p>
+          <p>fa s</p>
+          <p>fas f</p>
+        </article>
+        <!-- END_POSTS -->
+      </div>
+
+      <nav id="pagination" class="pagination"></nav>
+    </main>
+
+    <!-- Правая боковая панель (только на ПК от 850px) -->
+    <aside class="sidebar">
+      <section class="side-box">
+        <div class="side-title">SEARCH.EXE</div>
+        <input type="text" id="search-input" class="console-input" placeholder="> Введите запрос...">
+      </section>
+
+      <section class="side-box">
+        <div class="side-title">TAGS_CLOUD</div>
+        <div id="tags-cloud" class="tags-cloud"></div>
+      </section>
+
+      <section class="side-box">
+        <div class="side-title">USER_INFO</div>
+        <p class="about-text">
+          > SYSADMIN / DEV<br>
+          > STATUS: ONLINE<br>
+          > Консольный архив заметок, кода и экспериментов.
+        </p>
+      </section>
+
+      <section class="side-box">
+        <div class="side-title">BANNERS_88x31</div>
+        <div class="badges-grid">
+          <div class="retro-badge badge-green">HTML5<br>POWERED</div>
+          <div class="retro-badge badge-amber">NO JS<br>BLOAT</div>
+          <div class="retro-badge badge-blue">NOTEPAD++<br>MADE</div>
+          <div class="retro-badge badge-red">800x600<br>READY</div>
+        </div>
+      </section>
+    </aside>
+
+  </div>
+
+  <footer>
+    <span>© <span id="current-year">2026</span> MY_CONSOLE_SITE.EXE</span>
+  </footer>
+
+  <!-- Скрытое окно админа (открывается по 5 кликам по заголовку или ?admin=1) -->
+  <div id="admin-modal" class="admin-modal" style="display: none;">
+    <div class="admin-window">
+      <div class="admin-header">
+        <span>[ POST_MANAGER.EXE — ADMIN_ACCESS ]</span>
+        <button id="close-admin-btn" class="admin-close-btn">[ X ]</button>
+      </div>
+      
+      <div class="admin-body">
+        <!-- Поля статьи -->
+        <label>> ЗАГОЛОВОК ЗАПИСИ:</label>
+        <input type="text" id="post-title-input" class="console-input" placeholder="LOG_03.TXT">
+
+        <label>> МЕТКИ ЧЕРЕЗ ПРОБЕЛ:</label>
+        <input type="text" id="post-tags-input" class="console-input" placeholder="linux code">
+
+        <div class="editor-toolbar">
+          <span>> ТЕКСТ / HTML:</span>
+          <div class="toolbar-btns">
+            <button type="button" class="mini-btn" data-insert="<p></p>">[+P]</button>
+            <button type="button" class="mini-btn" data-insert="<pre><code>&#10;код&#10;</code></pre>">[+CODE]</button>
+            <button type="button" class="mini-btn" data-insert='<img src="img.png" alt="скрин" loading="lazy">'>[+IMG]</button>
+            <button type="button" class="mini-btn" data-insert='<div class="yt-video" data-id="ID_ВИДЕО"></div>'>[+YT]</button>
+          </div>
+        </div>
+        <textarea id="post-body-input" class="console-textarea" rows="5" placeholder="Пишите обычный текст (абзацы создадутся сами) или используйте кнопки тегов выше..."></textarea>
+
+        <!-- Блок настроек GitHub (сворачиваемый, нужен только после переезда на GitHub) -->
+        <details class="gh-details">
+          <summary>> НАСТРОЙКИ GITHUB API (для публикации онлайн)</summary>
+          <div class="gh-box">
+            <div class="gh-settings">
+              <div>
+                <label>> USER / REPO:</label>
+                <input type="text" id="gh-repo-input" class="console-input" placeholder="username/repo">
+              </div>
+              <div>
+                <label>> FILE_PATH:</label>
+                <input type="text" id="gh-file-input" class="console-input" value="index.html">
+              </div>
+            </div>
+            <label>> GITHUB_TOKEN (хранится только в вашем браузере):</label>
+            <input type="password" id="gh-token-input" class="console-input" placeholder="github_pat_...">
+          </div>
+        </details>
+
+        <!-- Кнопки действий -->
+        <div class="admin-actions">
+          <button id="save-local-btn" class="page-btn publish-btn">[ SAVE_LOCAL ]</button>
+          <button id="publish-gh-btn" class="page-btn gh-btn">[ PUSH_GITHUB ]</button>
+          <button id="generate-code-btn" class="page-btn">[ HTML_CODE ]</button>
+        </div>
+
+        <div id="publish-status" class="publish-status"></div>
+        <textarea id="generated-output" class="console-textarea output-box" rows="4" readonly style="display: none;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="admin.js"></script>
+
+</body>
+</html>

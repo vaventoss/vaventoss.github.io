@@ -1,0 +1,595 @@
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #0c0c0c;
+  color: #cccccc;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 16px;
+  padding: 20px 20px 0 20px;
+  box-sizing: border-box;
+  touch-action: manipulation;
+}
+
+header {
+  border: 1px solid #1eff00;
+  padding: 15px 20px;
+  text-align: right;
+  margin-bottom: 20px;
+}
+
+.site-title {
+  display: inline-block;
+  margin: 0;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: default;
+  user-select: none;
+}
+
+.site-title::after {
+  content: "_";
+  display: inline-block;
+  margin-left: 4px;
+  will-change: opacity;
+  animation: blink 1s steps(1, end) infinite;
+}
+
+/* Сетка: на телефонах 1 колонка, сайдбар скрыт */
+.layout-grid {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sidebar {
+  display: none;
+}
+
+/* На ПК (шире 850px) 2 колонки и фиксированный сайдбар */
+@media (min-width: 850px) {
+  .layout-grid {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sidebar {
+    display: block;
+    width: 280px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 20px;
+  }
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+#posts-container {
+  flex: 1;
+}
+
+/* Панель активного фильтра */
+.filter-status {
+  border: 1px dashed #1eff00;
+  background-color: #111a11;
+  color: #1eff00;
+  padding: 8px 12px;
+  margin-bottom: 15px;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.reset-filter-btn {
+  background: none;
+  border: 1px solid #1eff00;
+  color: #1eff00;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.reset-filter-btn:hover {
+  background-color: #1eff00;
+  color: #0c0c0c;
+}
+
+/* Блок записи */
+.post-block {
+  position: relative;
+  border: 1px solid #555555;
+  padding: 15px;
+  margin-bottom: 15px;
+  background-color: #111111;
+}
+
+.post-block h3 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 18px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.post-block h3:hover {
+  color: #1eff00;
+}
+
+.post-toggle::before {
+  content: "[+] ";
+  color: #777777;
+}
+
+.post-block.is-open .post-toggle::before {
+  content: "[-] ";
+  color: #1eff00;
+}
+
+.post-content {
+  display: none;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #333333;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.post-block.is-open .post-content {
+  display: block;
+}
+
+.post-content p {
+  margin: 0 0 10px 0;
+}
+
+.post-content pre {
+  background-color: #080808;
+  border: 1px solid #333333;
+  border-left: 3px solid #1eff00;
+  color: #1eff00;
+  padding: 12px;
+  margin: 12px 0;
+  overflow-x: auto;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.post-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 12px 0;
+  border: 1px solid #555555;
+  box-sizing: border-box;
+}
+
+.post-content video,
+.post-content iframe {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  margin: 12px 0;
+  border: 1px solid #555555;
+  background-color: #000000;
+  box-sizing: border-box;
+}
+
+.post-tags-list {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #777777;
+}
+
+.post-tags-list span {
+  margin-right: 8px;
+  color: #999999;
+}
+
+/* Самая новая запись с бегущим красным контуром */
+.post-block.latest-post {
+  border: none;
+  background-color: #160808;
+  box-shadow: 0 0 15px rgba(255, 0, 0, 0.35);
+}
+
+.border-runner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.runner-track {
+  fill: none;
+  stroke: #550000;
+  stroke-width: 3px;
+}
+
+.runner-glow {
+  fill: none;
+  stroke: #ff1a1a;
+  stroke-width: 4px;
+  stroke-dasharray: 22 78;
+  filter: drop-shadow(0 0 6px #ff0000);
+  animation: clockwise-run 3.5s linear infinite;
+}
+
+.runner-core {
+  fill: none;
+  stroke: #ffcccc;
+  stroke-width: 2px;
+  stroke-dasharray: 8 92;
+  stroke-dashoffset: -7;
+  animation: clockwise-run-core 3.5s linear infinite;
+}
+
+.post-block.latest-post h3::after {
+  content: "NEW";
+  display: inline-block;
+  background-color: #cc0000;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  padding: 2px 8px;
+  margin-left: 10px;
+  vertical-align: middle;
+}
+
+/* Боковая панель */
+.side-box {
+  border: 1px solid #555555;
+  background-color: #111111;
+  padding: 12px;
+  margin-bottom: 15px;
+}
+
+.side-title {
+  display: inline-block;
+  background-color: #1eff00;
+  color: #0c0c0c;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  padding: 2px 8px;
+  margin-bottom: 12px;
+}
+
+.console-input {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #0c0c0c;
+  border: 1px solid #777777;
+  color: #1eff00;
+  font-family: inherit;
+  font-size: 14px;
+  padding: 6px 8px;
+  outline: none;
+}
+
+.console-input:focus {
+  border-color: #1eff00;
+}
+
+.tags-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag-btn {
+  background-color: #0c0c0c;
+  border: 1px solid #444444;
+  color: #cccccc;
+  font-family: inherit;
+  font-size: 13px;
+  padding: 2px 7px;
+  cursor: pointer;
+}
+
+.tag-btn:hover, .tag-btn.active {
+  border-color: #1eff00;
+  background-color: #1eff00;
+  color: #0c0c0c;
+}
+
+.about-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #bbbbbb;
+}
+
+.badges-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.retro-badge {
+  width: 88px;
+  height: 31px;
+  box-sizing: border-box;
+  font-size: 10px;
+  line-height: 1.1;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 2px outset #888888;
+  user-select: none;
+}
+
+.badge-green { background: #003300; color: #1eff00; border-color: #1eff00; }
+.badge-amber { background: #332200; color: #ffb000; border-color: #ffb000; }
+.badge-blue  { background: #001a4d; color: #66a3ff; border-color: #66a3ff; }
+.badge-red   { background: #330000; color: #ff4d4d; border-color: #ff4d4d; }
+
+/* Пагинация (всегда в одну строку внизу экрана) */
+.pagination {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  background-color: #0c0c0c;
+  padding: 10px 0;
+  margin-top: 15px;
+  border-top: 1px dashed #555555;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.pagination span {
+  font-size: 13px;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.page-btn {
+  background-color: #0c0c0c;
+  color: #cccccc;
+  border: 1px solid #cccccc;
+  font-family: inherit;
+  font-size: 13px;
+  padding: 6px 8px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.page-btn:hover:not(:disabled) {
+  background-color: #cccccc;
+  color: #0c0c0c;
+}
+
+.page-btn:disabled {
+  border-color: #444444;
+  color: #444444;
+  cursor: not-allowed;
+}
+
+/* Футер */
+footer {
+  border-top: 1px solid #444444;
+  padding: 15px 0 20px 0;
+  margin-top: 20px;
+  text-align: center;
+  font-size: 14px;
+  color: #777777;
+  background-color: #0c0c0c;
+}
+
+/* === АДМИН-ПАНЕЛЬ И МОДАЛЬНОЕ ОКНО === */
+.admin-trigger-btn {
+  background-color: #1eff00;
+  color: #0c0c0c;
+  border: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 4px 10px;
+  margin-right: 12px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.admin-trigger-btn:hover {
+  background-color: #ffffff;
+}
+
+.admin-modal {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.88);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+}
+
+.admin-window {
+  background-color: #0c0c0c;
+  border: 2px solid #1eff00;
+  width: 100%;
+  max-width: 650px;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: 0 0 25px rgba(30, 255, 0, 0.25);
+}
+
+.admin-header {
+  background-color: #1eff00;
+  color: #0c0c0c;
+  font-weight: bold;
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.admin-close-btn {
+  background: none;
+  border: none;
+  color: #0c0c0c;
+  font-family: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.admin-body {
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-body label {
+  font-size: 13px;
+  color: #1eff00;
+}
+
+.editor-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  color: #1eff00;
+}
+
+.toolbar-btns {
+  display: flex;
+  gap: 4px;
+}
+
+.mini-btn {
+  background-color: #111111;
+  border: 1px solid #555555;
+  color: #cccccc;
+  font-family: inherit;
+  font-size: 12px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.mini-btn:hover {
+  border-color: #1eff00;
+  color: #1eff00;
+}
+
+.console-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #111111;
+  border: 1px solid #555555;
+  color: #cccccc;
+  font-family: inherit;
+  font-size: 14px;
+  padding: 8px;
+  resize: vertical;
+  outline: none;
+}
+
+.console-textarea:focus {
+  border-color: #1eff00;
+}
+
+.output-box {
+  background-color: #080808;
+  color: #1eff00;
+  border-color: #1eff00;
+}
+
+.gh-details {
+  border: 1px dashed #444444;
+  padding: 8px;
+  margin: 4px 0;
+}
+
+.gh-details summary {
+  font-size: 13px;
+  color: #ffb000;
+  cursor: pointer;
+  user-select: none;
+}
+
+.gh-box {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gh-settings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.publish-btn {
+  border-color: #1eff00;
+  color: #1eff00;
+  font-weight: bold;
+}
+
+.publish-btn:hover:not(:disabled) {
+  background-color: #1eff00;
+  color: #0c0c0c;
+}
+
+.gh-btn {
+  border-color: #ffb000;
+  color: #ffb000;
+}
+
+.gh-btn:hover:not(:disabled) {
+  background-color: #ffb000;
+  color: #0c0c0c;
+}
+
+.publish-status {
+  font-size: 13px;
+  min-height: 18px;
+}
+
+@keyframes clockwise-run {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -100; }
+}
+
+@keyframes clockwise-run-core {
+  from { stroke-dashoffset: -7; }
+  to { stroke-dashoffset: -107; }
+}
+
