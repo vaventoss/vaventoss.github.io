@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const videoId = box.dataset.id;
     if (!videoId) return;
     const iframe = document.createElement("iframe");
-    iframe.src = ["https://youtube.com", "embed", videoId].join("/");
+    iframe.src = ["https://youtube.com", "embed", encodeURIComponent(videoId)].join("/");
     iframe.setAttribute("allowfullscreen", "");
     iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
     box.replaceWith(iframe);
@@ -30,6 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
   container.innerHTML = "";
   allItems.forEach((item, index) => {
     const title = item.querySelector("h3");
+    if (!title) return;
 
     const contentWrapper = document.createElement("div");
     contentWrapper.className = "post-content";
@@ -38,18 +39,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const rawTags = (item.dataset.tags || "").trim();
-    const tags = rawTags ? rawTags.split(/\s+/) : new Array();
+    const tags = rawTags ? rawTags.split(/\s+/) : [];
     item.dataset.tagList = JSON.stringify(tags);
 
     if (tags.length > 0) {
       const tagsDiv = document.createElement("div");
       tagsDiv.className = "post-tags-list";
-      tagsDiv.innerHTML = "TAGS: " + tags.map(t => `<span>#${t}</span>`).join("");
-      contentWrapper.appendChild(tagsDiv);
-
-      tags.forEach(tag => {
-        tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+      tagsDiv.append("TAGS: ");
+      tags.forEach(t => {
+        const span = document.createElement("span");
+        span.textContent = `#${t}`;
+        tagsDiv.appendChild(span);
+        tagCounts[t] = (tagCounts[t] || 0) + 1;
       });
+      contentWrapper.appendChild(tagsDiv);
     }
 
     item.appendChild(contentWrapper);
@@ -129,20 +132,28 @@ document.addEventListener("DOMContentLoaded", () => {
     if (filterStatus) {
       if (activeTag || searchQuery) {
         filterStatus.style.display = "flex";
-        const parts = new Array();
+        const parts = [];
         if (activeTag) parts.push(`TAG: #${activeTag}`);
         if (searchQuery) parts.push(`QUERY: "${searchQuery}"`);
-        filterStatus.innerHTML = `
-          <span>FILTER [${parts.join(" | ")}] — FOUND: ${filteredItems.length}</span>
-          <button class="reset-filter-btn" id="reset-filters">[ X RESET ]</button>
-        `;
-        document.getElementById("reset-filters").onclick = () => {
+
+        filterStatus.innerHTML = "";
+        const infoSpan = document.createElement("span");
+        infoSpan.textContent = `FILTER [${parts.join(" | ")}] — FOUND: ${filteredItems.length}`;
+
+        const resetBtn = document.createElement("button");
+        resetBtn.className = "reset-filter-btn";
+        resetBtn.id = "reset-filters";
+        resetBtn.textContent = "[ X RESET ]";
+        resetBtn.onclick = () => {
           activeTag = null;
           searchQuery = "";
           if (searchInput) searchInput.value = "";
           document.querySelectorAll(".tag-btn").forEach(b => b.classList.remove("active"));
           applyFilters();
         };
+
+        filterStatus.appendChild(infoSpan);
+        filterStatus.appendChild(resetBtn);
       } else {
         filterStatus.style.display = "none";
       }

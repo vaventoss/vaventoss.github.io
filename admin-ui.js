@@ -150,6 +150,8 @@ window.AdminUI = {
         const end = this.bodyTextarea.selectionEnd;
         const text = this.bodyTextarea.value;
         this.bodyTextarea.value = text.substring(0, start) + snippet + text.substring(end);
+        const caret = start + snippet.length;
+        this.bodyTextarea.setSelectionRange(caret, caret);
         this.bodyTextarea.focus();
       };
     });

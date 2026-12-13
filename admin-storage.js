@@ -1,22 +1,38 @@
 window.AdminStorage = {
   utf8ToBase64(str) {
-    return btoa(unescape(encodeURIComponent(str)));
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (const byte of bytes) {
+      bin += String.fromCharCode(byte);
+    }
+    return btoa(bin);
   },
 
   base64ToUtf8(str) {
-    return decodeURIComponent(escape(atob(str.replace(/\n/g, ""))));
+    const bin = atob(str.replace(/\s/g, ""));
+    const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  },
+
+  escapeHTML(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   },
 
   // Сборка HTML-блока новой статьи
   buildPostHTML(title, tags, rawBody) {
-    const cleanTitle = title.trim() || "LOG_NEW.TXT";
-    const cleanTags = tags.trim();
+    const cleanTitle = this.escapeHTML(title.trim() || "LOG_NEW.TXT");
+    const cleanTags = this.escapeHTML(tags.trim());
     let body = rawBody.trim();
 
     if (body && !body.startsWith("<")) {
       body = body.split("\n")
         .filter(line => line.trim() !== "")
-        .map(line => `          <p>${line}</p>`)
+        .map(line => `          <p>${this.escapeHTML(line)}</p>`)
         .join("\n");
     } else {
       body = "          " + body;
@@ -41,32 +57,27 @@ window.AdminStorage = {
     return currentHTML.slice(0, closingDivIndex) + newPostHTML + "\n      " + currentHTML.slice(closingDivIndex);
   },
 
-  // Удаление статьи из кода index.html по заголовку
+  // Удаление статьи из кода index.html по заголовку (удаляет последнюю совпавшую запись)
   removePostFromHTML(currentHTML, targetTitle) {
+    const normalizedTarget = targetTitle.trim();
     const parser = new DOMParser();
-    const doc = parser.parseFromString(currentHTML, "text/html");
-    const articles = Array.from(doc.querySelectorAll("#posts-container .post-block"));
+    const articleRegex = /[ \t]*<article\b[^>]*class="[^"]*\bpost-block\b[^"]*"[^>]*>[\s\S]*?<\/article>[ \t]*(?:\r?\n)?/gi;
 
-    const found = articles.reverse().find(art => {
-      const h3 = art.querySelector("h3");
-      return h3 && h3.textContent.trim() === targetTitle.trim();
-    });
+    let matchToDelete = null;
+    let match;
+    while ((match = articleRegex.exec(currentHTML)) !== null) {
+      const fragmentDoc = parser.parseFromString(match[0], "text/html");
+      const h3 = fragmentDoc.querySelector("h3");
+      if (h3 && h3.textContent.trim() === normalizedTarget) {
+        matchToDelete = { start: match.index, end: match.index + match[0].length };
+      }
+    }
 
-    if (!found) {
+    if (!matchToDelete) {
       throw new Error(`Статья "${targetTitle}" не найдена в коде файла.`);
     }
 
-    const escapedTitle = targetTitle.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const blockRegex = new RegExp(
-      `[ \\t]*<article class="post-block"[^>]*>\\s*<h3>\\s*${escapedTitle}\\s*<\\/h3>[\\s\\S]*?<\\/article>\\s*`,
-      "i"
-    );
-
-    if (!blockRegex.test(currentHTML)) {
-      throw new Error("Не удалось точно сопоставить блок в разметке.");
-    }
-
-    return currentHTML.replace(blockRegex, "\n");
+    return currentHTML.slice(0, matchToDelete.start) + currentHTML.slice(matchToDelete.end);
   },
 
   // Запись в локальный файл через File System Access API
