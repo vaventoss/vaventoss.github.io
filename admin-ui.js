@@ -3,6 +3,7 @@ window.AdminUI = {
     this.onDeleteCallback = onDeleteCallback;
     this.header = document.querySelector("header");
     this.siteTitle = document.querySelector(".site-title");
+    this.footerYear = document.getElementById("current-year");
     this.searchInput = document.getElementById("search-input");
     this.adminModal = document.getElementById("admin-modal");
     this.statusBox = document.getElementById("publish-status");
@@ -79,6 +80,35 @@ window.AdminUI = {
     this.header.prepend(btn);
   },
 
+  disableAdminMode() {
+    try { localStorage.removeItem("console_admin_unlocked"); } catch (e) {}
+
+    const openBtn = document.getElementById("open-admin-btn");
+    if (openBtn) openBtn.remove();
+
+    document.querySelectorAll(".delete-post-btn").forEach(btn => btn.remove());
+
+    if (this.adminModal) {
+      this.adminModal.style.display = "none";
+    }
+  },
+
+  bindMultiClick(element, requiredClicks, callback) {
+    if (!element) return;
+    let clicks = 0;
+    let timer = null;
+    element.addEventListener("click", () => {
+      clicks++;
+      clearTimeout(timer);
+      timer = setTimeout(() => { clicks = 0; }, 1500);
+      if (clicks >= requiredClicks) {
+        clicks = 0;
+        clearTimeout(timer);
+        callback();
+      }
+    });
+  },
+
   injectDeleteButtons() {
     document.querySelectorAll("#posts-container .post-block").forEach(post => {
       if (post.querySelector(".delete-post-btn")) return;
@@ -102,20 +132,9 @@ window.AdminUI = {
   },
 
   bindActivationTriggers() {
-    // 1. 5 быстрых кликов по заголовку
-    let titleClicks = 0;
-    let clickTimer = null;
-    if (this.siteTitle) {
-      this.siteTitle.addEventListener("click", () => {
-        titleClicks++;
-        clearTimeout(clickTimer);
-        clickTimer = setTimeout(() => { titleClicks = 0; }, 1500);
-        if (titleClicks >= 5) {
-          this.enableAdminMode();
-          titleClicks = 0;
-        }
-      });
-    }
+    // 1. 5 быстрых кликов по заголовку (показать) и по году в футере (скрыть)
+    this.bindMultiClick(this.siteTitle, 5, () => this.enableAdminMode());
+    this.bindMultiClick(this.footerYear, 5, () => this.disableAdminMode());
 
     // 2. ?admin=1 или сохранённый вход
     const urlParams = new URLSearchParams(window.location.search);

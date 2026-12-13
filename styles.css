@@ -406,6 +406,11 @@ footer {
   background-color: #0c0c0c;
 }
 
+#current-year {
+  cursor: default;
+  user-select: none;
+}
+
 /* === АДМИН-ПАНЕЛЬ И МОДАЛЬНОЕ ОКНО === */
 .admin-trigger-btn {
   background-color: #1eff00;

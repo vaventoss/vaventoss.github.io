@@ -6,6 +6,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const canvas = document.createElement("canvas");
   canvas.id = "snow-canvas";
   canvas.setAttribute("aria-hidden", "true");
+  canvas.style.position = "fixed";
+  canvas.style.top = "0";
+  canvas.style.left = "0";
+  canvas.style.pointerEvents = "none";
+  canvas.style.zIndex = "50";
   document.body.appendChild(canvas);
 
   const ctx = canvas.getContext("2d");
@@ -56,8 +61,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function resizeCanvas() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    viewportW = window.innerWidth;
-    viewportH = window.innerHeight;
+    viewportW = document.documentElement.clientWidth || window.innerWidth;
+    viewportH = document.documentElement.clientHeight || window.innerHeight;
 
     canvas.width = Math.floor(viewportW * dpr);
     canvas.height = Math.floor(viewportH * dpr);
