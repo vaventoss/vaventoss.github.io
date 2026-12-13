@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>MY_CONSOLE_SITE.EXE</title>
+  <title>Потужний сайт</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
   <header>
-    <h1 class="site-title">MY_CONSOLE_SITE.EXE</h1>
+    <h1 class="site-title">Shizuka Arakawa</h1>
   </header>
 
   <div class="layout-grid">
@@ -30,21 +30,21 @@
     <!-- Правая боковая панель (только на ПК от 850px) -->
     <aside class="sidebar">
       <section class="side-box">
-        <div class="side-title">SEARCH.EXE</div>
+        <div class="side-title">Пошук</div>
         <input type="text" id="search-input" class="console-input" placeholder="> Введите запрос...">
       </section>
 
       <section class="side-box">
-        <div class="side-title">TAGS_CLOUD</div>
+        <div class="side-title">Хмара тегів</div>
         <div id="tags-cloud" class="tags-cloud"></div>
       </section>
 
       <section class="side-box">
-        <div class="side-title">USER_INFO</div>
+        <div class="side-title">Інформація про адміністратора:</div>
         <p class="about-text">
-          > SYSADMIN / DEV<br>
-          > STATUS: ONLINE<br>
-          > Консольный архив заметок, кода и экспериментов.
+          > Єблан<br>
+          > Мертвий<br>
+          > Сайт для срання.
         </p>
       </section>
 
@@ -69,20 +69,20 @@
   <div id="admin-modal" class="admin-modal" style="display: none;">
     <div class="admin-window">
       <div class="admin-header">
-        <span>[ POST_MANAGER.EXE — ADMIN_ACCESS ]</span>
+        <span>Нова стаття</span>
         <button id="close-admin-btn" class="admin-close-btn">[ X ]</button>
       </div>
       
       <div class="admin-body">
         <!-- Поля статьи -->
-        <label>> ЗАГОЛОВОК ЗАПИСИ:</label>
+        <label>> Заголовок:</label>
         <input type="text" id="post-title-input" class="console-input" placeholder="LOG_03.TXT">
 
-        <label>> МЕТКИ ЧЕРЕЗ ПРОБЕЛ:</label>
+        <label>> Теги:</label>
         <input type="text" id="post-tags-input" class="console-input" placeholder="linux code">
 
         <div class="editor-toolbar">
-          <span>> ТЕКСТ / HTML:</span>
+          <span>> Контент:</span>
           <div class="toolbar-btns">
             <button type="button" class="mini-btn" data-insert="<p></p>">[+P]</button>
             <button type="button" class="mini-btn" data-insert="<pre><code>&#10;код&#10;</code></pre>">[+CODE]</button>
@@ -94,7 +94,7 @@
 
         <!-- Блок настроек GitHub (сворачиваемый, нужен только после переезда на GitHub) -->
         <details class="gh-details">
-          <summary>> НАСТРОЙКИ GITHUB API (для публикации онлайн)</summary>
+          <summary>> Ключ</summary>
           <div class="gh-box">
             <div class="gh-settings">
               <div>
