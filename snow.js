@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const BIN_WIDTH = 2;
   const MAX_PILE_HEIGHT = 96;
-  const MAX_SLOPE = 1.6;
+  const MAX_SLOPE = 1.8;
   const FLAKE_COUNT = 160;
 
   let viewportW = 0;
