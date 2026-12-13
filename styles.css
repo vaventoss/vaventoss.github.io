@@ -593,3 +593,24 @@ footer {
   to { stroke-dashoffset: -107; }
 }
 
+/* Кнопка удаления внутри статьи (видна только в режиме админа) */
+.delete-post-btn {
+  margin-top: 12px;
+  background-color: #2a0000;
+  color: #ff4d4d;
+  border: 1px solid #ff4d4d;
+  font-family: inherit;
+  font-size: 12px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.delete-post-btn:hover:not(:disabled) {
+  background-color: #ff4d4d;
+  color: #0c0c0c;
+}
+
+.delete-post-btn:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
