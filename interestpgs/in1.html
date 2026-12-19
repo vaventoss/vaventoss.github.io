@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XTR111: преобразователь 4–20 мА — схема и настройка</title>
+    <meta name="description" content="Собираем преобразователь напряжение–ток на XTR111. Схема подключения, расчёт и настройка выходного сигнала 4–20 мА для ПЛК и промышленной автоматики.">
+    <style>
+        :root {
+            --bg: #f5f7f9;
+            --surface: #ffffff;
+            --text: #1e242b;
+            --muted: #5a6573;
+            --accent: #2c6e8a;
+            --accent-soft: rgba(44, 110, 138, 0.12);
+            --border: #dce3e8;
+            --code-bg: #f4f6f8;
+            --formula-bg: #f8fafb;
+            --important-bg: #fff8df;
+            --important-border: #e2a100;
+            --result-bg: #f1f8f1;
+            --result-border: #2e7d32;
+            --info-bg: #f2f7fa;
+            --info-border: #4d879e;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 16px 48px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-size: 17px;
+            line-height: 1.68;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 40px clamp(20px, 4vw, 56px) 52px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        }
+
+        header.article-header {
+            margin-bottom: 28px;
+            padding-bottom: 18px;
+            border-bottom: 2px solid var(--accent-soft);
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(26px, 3.2vw, 38px);
+            line-height: 1.22;
+            color: #111820;
+            text-align: center;
+        }
+
+        .meta {
+            text-align: center;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .meta a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .meta a:hover {
+            text-decoration: underline;
+        }
+
+        nav.toc {
+            background: var(--formula-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 0 0 32px;
+        }
+
+        nav.toc-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #111820;
+        }
+
+        nav.toc ul {
+            margin: 0;
+            padding-left: 20px;
+            columns: 2;
+            column-gap: 24px;
+        }
+
+        nav.toc li {
+            margin-bottom: 4px;
+            font-size: 15px;
+        }
+
+        nav.toc a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        nav.toc a:hover {
+            text-decoration: underline;
+        }
+
+        h2 {
+            margin: 42px 0 16px;
+            padding-top: 8px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(21px, 2.2vw, 28px);
+            line-height: 1.3;
+            color: #111820;
+        }
+
+        h3 {
+            margin: 28px 0 12px;
+            font-size: clamp(18px, 1.5vw, 21px);
+            color: #1d2733;
+        }
+
+        p {
+            margin: 0 0 16px;
+        }
+
+        ul {
+            margin: 8px 0 22px;
+            padding-left: 28px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        .image-block {
+            margin: 24px 0 28px;
+            text-align: center;
+        }
+
+        .image-block img {
+            max-width: min(100%, 560px);
+            height: auto;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            cursor: zoom-in;
+            transition: transform 0.2s ease;
+        }
+
+        .image-block img:hover {
+            transform: scale(1.02);
+        }
+
+        .image-caption {
+            margin-top: 8px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .formula {
+            max-width: 780px;
+            margin: 20px auto;
+            padding: 16px 20px;
+            background: var(--formula-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            text-align: center;
+            font-size: clamp(18px, 1.5vw, 22px);
+            line-height: 1.5;
+        }
+
+        .callout {
+            margin: 22px 0;
+            padding: 15px 18px;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .callout-important {
+            background: var(--important-bg);
+            border-left: 5px solid var(--important-border);
+        }
+
+        .callout-result {
+            background: var(--result-bg);
+            border-left: 5px solid var(--result-border);
+        }
+
+        .callout-info {
+            background: var(--info-bg);
+            border-left: 5px solid var(--info-border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 18px 0 28px;
+            font-size: 16px;
+        }
+
+        th, td {
+            border: 1px solid #c5cfd6;
+            padding: 10px 13px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #eef2f5;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) td {
+            background: #fafbfc;
+        }
+
+        .code-wrapper {
+            position: relative;
+            margin: 18px 0 28px;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            font-size: 12px;
+            background: #ffffff;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .copy-btn:hover {
+            background: #eef2f5;
+        }
+
+        pre.code-block {
+            margin: 0;
+            padding: 18px 20px;
+            overflow-x: auto;
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--info-border);
+            border-radius: 6px;
+            color: #111;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 14px;
+            line-height: 1.55;
+            white-space: pre;
+        }
+
+        .divider {
+            height: 1px;
+            margin: 44px 0;
+            background: var(--accent-soft);
+        }
+
+        .videos {
+            margin-top: 36px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .videos a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .videos a:hover {
+            text-decoration: underline;
+        }
+
+        /* Lightbox */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.82);
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            cursor: zoom-out;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 95vw;
+            max-height: 92vh;
+            border-radius: 6px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            background: #fff;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 12px 8px 32px;
+                font-size: 16px;
+            }
+            nav.toc ul {
+                columns: 1;
+            }
+            pre.code-block {
+                font-size: 13px;
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<article class="container">
+    <header class="article-header">
+        <h1>Токовый выход 4–20 мА на XTR111</h1>
+        <div class="meta">
+            Источник: <a href="https://texnohelp.com/4-20ma/" target="_blank" rel="noopener noreferrer">texnohelp.com/4-20ma</a>
+        </div>
+    </header>
+
+    <p>
+        В данном уроке соберем преобразователь напряжение–ток на микросхеме <strong>XTR111</strong>.
+        На вход схемы будем подавать управляющее напряжение, а на выходе получать промышленный токовый сигнал
+        приблизительно от <strong>4 мА до 20 мА</strong>.
+    </p>
+    <p>
+        Диапазон 4–20 мА широко используется в промышленной автоматике для передачи аналоговых сигналов
+        от датчиков и измерительных устройств на ПЛК.
+    </p>
+    <p>
+        Такой сигнал можно использовать, например, с аналоговыми входами контроллеров Siemens или других промышленных контроллеров.
+    </p>
+
+    <nav class="toc" aria-label="Содержание">
+        <div style="font-weight: 600; margin-bottom: 8px;">Содержание</div>
+        <ul>
+            <li><a href="#sec-schema">Схема подключения XTR111</a></li>
+            <li><a href="#sec-calc">Как XTR111 задает выходной ток</a></li>
+            <li><a href="#sec-vref">Встроенный источник 3,3 В</a></li>
+            <li><a href="#sec-4ma">Настройка нижней точки 4 мА</a></li>
+            <li><a href="#sec-check">Быстрая проверка XTR111</a></li>
+            <li><a href="#sec-pins">Основные выводы XTR111</a></li>
+            <li><a href="#sec-dac">Цифровое управление (MCP4725)</a></li>
+            <li><a href="#sec-power">Схема питания и ЦАП MCP4725</a></li>
+            <li><a href="#sec-arduino">Управление с Arduino Nano</a></li>
+            <li><a href="#sec-code">Тестовая программа Arduino Nano</a></li>
+            <li><a href="#sec-startup">Порядок первого запуска</a></li>
+            <li><a href="#sec-verify">Что будем проверять после сборки</a></li>
+        </ul>
+    </nav>
+
+    <h2 id="sec-schema">Схема подключения XTR111</h2>
+    <p>Для формирования токового сигнала используем следующую схему:</p>
+
+    <div class="image-block">
+        <img src="./XTR111_ преобразователь 4–20 мА — схема и настройка_files/XTR111AIDGQR.png"
+             alt="Схема подключения XTR111 для токового выхода 4-20 мА"
+             onclick="openLightbox(this.src, this.alt)">
+        <div class="image-caption">Схема подключения XTR111 для токового выхода 4–20 мА (нажмите для увеличения)</div>
+    </div>
+
+    <p>
+        Разъем <strong>J1</strong> используется для подачи входного управляющего напряжения.
+        Разъем <strong>J2</strong> — питание схемы.
+        Разъем <strong>J3</strong> — токовый выход.
+    </p>
+    <p>
+        Основным элементом схемы является <strong>XTR111AIDGQR</strong>.
+        Она преобразует напряжение на входе VIN в выходной ток.
+    </p>
+    <p>
+        Для работы выходного каскада используется внешний P-канальный MOSFET <strong>BSP170P</strong>.
+        Транзистор принимает на себя основную часть рассеиваемой мощности.
+    </p>
+
+    <h2 id="sec-calc">Как XTR111 задает выходной ток</h2>
+    <p>Основная формула имеет вид:</p>
+    <div class="formula">
+        <strong>I<sub>OUT</sub> = 10 × V<sub>IN</sub> / R<sub>SET</sub></strong>
+    </div>
+    <p>В нашей схеме сопротивление <strong>RSET = R6 = 1,65 кОм</strong>.</p>
+    <p>Для получения тока 4 мА:</p>
+    <div class="formula">
+        V<sub>IN</sub> = I<sub>OUT</sub> × R<sub>SET</sub> / 10<br>
+        V<sub>IN</sub> = 0,004 × 1650 / 10 = <strong>0,66 В</strong>
+    </div>
+    <p>Верхняя точка диапазона:</p>
+    <div class="formula">
+        I<sub>OUT</sub> = 10 × 3,3 / 1650 = 0,020 А = <strong>20 мА</strong>
+    </div>
+    <p>
+        Таким образом, при RSET = 1,65 кОм напряжению VIN около <strong>0,66 В</strong> соответствует ток 4 мА,
+        а напряжению <strong>3,3 В</strong> — примерно 20 мА.
+    </p>
+
+    <h2 id="sec-vref">Встроенный источник 3,3 В</h2>
+    <p>
+        В XTR111 имеется собственный регулируемый источник напряжения.
+        В нашей схеме он настроен на 3,3 В резисторами R2 и R3.
+    </p>
+    <div class="formula">
+        V<sub>REGF</sub> = 3 В × (R2 + R3) / R3<br>
+        V<sub>REGF</sub> = 3 × (3,3 + 33) / 33 = <strong>3,3 В</strong>
+    </div>
+    <p>На собранной плате на выводе REGF также было получено около 3,3 В.</p>
+
+    <h2 id="sec-4ma">Настройка нижней точки 4 мА</h2>
+    <p>
+        Первоначально в схеме был установлен резистор <strong>R1 = 40 кОм</strong>.
+        При входном напряжении 0 В на VIN было получено около 1,2 В.
+    </p>
+    <div class="formula">
+        I<sub>OUT</sub> = 10 × 1,2 / 1650 ≈ <strong>7,27 мА</strong>
+    </div>
+    <p>
+        На практике было измерено около 7 мА.
+        Для уменьшения минимального тока сопротивление R1 увеличили.
+    </p>
+    <div class="callout callout-result">
+        <strong>Результат:</strong><br>
+        R1 = 100 кОм.<br>
+        Входное напряжение = 0 В.<br>
+        Выходной ток = <strong>3,89 мА</strong>.
+    </div>
+    <p>Такой результат практически соответствует требуемой нижней точке 4 мА.</p>
+    <div class="callout callout-important">
+        <strong>Важно.</strong> Окончательную настройку нижней точки лучше выполнять уже на собранной плате по миллиамперметру.
+    </div>
+
+    <h2 id="sec-check">Быстрая проверка XTR111</h2>
+    <p>При нормальной работе напряжения VIN и SET практически одинаковы.</p>
+    <p>Поэтому ток можно быстро оценить по измеренному VIN:</p>
+    <div class="formula">
+        I<sub>OUT</sub> = 10 × V<sub>IN</sub> / 1650
+    </div>
+    <p>Например:</p>
+    <div class="formula">
+        I<sub>OUT</sub> = 10 × 0,642 / 1650 ≈ <strong>3,89 мА</strong>
+    </div>
+
+    <h2 id="sec-pins">Основные выводы XTR111</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Вывод</th>
+                <th>Название</th>
+                <th>Назначение</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>1</td><td>VSP</td><td>Питание микросхемы.</td></tr>
+            <tr><td>2</td><td>IS</td><td>Управляемый токовый выход.</td></tr>
+            <tr><td>3</td><td>VG</td><td>Управление затвором внешнего MOSFET.</td></tr>
+            <tr><td>4</td><td>REGS</td><td>Обратная связь внутреннего стабилизатора.</td></tr>
+            <tr><td>5</td><td>REGF</td><td>Выход внутреннего стабилизатора.</td></tr>
+            <tr><td>6</td><td>VIN</td><td>Аналоговый управляющий вход.</td></tr>
+            <tr><td>7</td><td>SET</td><td>Подключение RSET.</td></tr>
+            <tr><td>8</td><td>EF</td><td>Флаг ошибки.</td></tr>
+            <tr><td>9</td><td>OD</td><td>Отключение выходного каскада.</td></tr>
+            <tr><td>10</td><td>GND</td><td>Общий провод.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="divider"></div>
+
+    <h2 id="sec-dac">Добавляем цифровое управление током 4–20 мА</h2>
+    <p>
+        До этого управляющее напряжение для XTR111 мы задавали непосредственно на входе схемы.
+        Теперь сделаем управление цифровым.
+    </p>
+    <p>
+        Для этого добавим <strong>12-битный ЦАП MCP4725</strong>, который управляется по шине <strong>I²C</strong>.
+    </p>
+    <p>
+        Микроконтроллер будет передавать в MCP4725 цифровое значение, а ЦАП преобразует его в аналоговое напряжение.
+        Это напряжение далее поступает на вход преобразователя XTR111 и определяет выходной ток.
+    </p>
+
+    <h2 id="sec-power">Схема питания и ЦАП MCP4725</h2>
+    <div class="image-block">
+        <img src="./XTR111_ преобразователь 4–20 мА — схема и настройка_files/4_20mA.png"
+             alt="Схема питания 24 В 3,3 В и ЦАП MCP4725 для преобразователя 4-20 мА"
+             onclick="openLightbox(this.src, this.alt)">
+        <div class="image-caption">Схема питания 24 В → 3,3 В и ЦАП MCP4725 (нажмите для увеличения)</div>
+    </div>
+
+    <p>На вход схемы подается промышленное питание <strong>24 В</strong>.</p>
+    <p>
+        Так как MCP4725 должен питаться от низкого напряжения, в схему добавлен импульсный DC/DC-преобразователь
+        на микросхеме <strong>TPS54560</strong>.
+    </p>
+    <p>
+        Он преобразует входные 24 В в напряжение <strong>3,3 В</strong>, которое используется для питания MCP4725 и подтяжки линий I²C.
+    </p>
+    <div class="callout callout-info">
+        <strong>Получаем следующую цепочку:</strong><br><br>
+        24 В → TPS54560 → 3,3 В → MCP4725 → аналоговое напряжение → XTR111 → 4–20 мА.
+    </div>
+
+    <h3>Подключение I²C</h3>
+    <p>В схеме линии <strong>SDA</strong> и <strong>SCL</strong> подтянуты резисторами 4,7 кОм к питанию 3,3 В.</p>
+    <p>Для Arduino Nano используются:</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Arduino Nano</th>
+                <th>MCP4725</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>A4</td><td>SDA</td></tr>
+            <tr><td>A5</td><td>SCL</td></tr>
+            <tr><td>GND</td><td>GND</td></tr>
+        </tbody>
+    </table>
+
+    <div class="callout callout-important">
+        <strong>Важно.</strong> Arduino Nano, плата ЦАП и плата XTR111 должны иметь общий GND.
+        Питание 5 В Arduino Nano не подключаем к линии питания 3,3 В MCP4725.
+    </div>
+
+    <h3>Адрес MCP4725</h3>
+    <p>Рабочий 7-битный I²C-адрес ЦАП MCP4725 в данной схеме — <strong>0x60</strong>.</p>
+    <p>
+        При запуске Arduino проверяет наличие устройства именно по этому адресу.
+        Если ЦАП не отвечает, в Serial Monitor выводится сообщение <strong>MCP4725 not found!</strong>, а программа ожидает перезапуска.
+    </p>
+    <div class="callout callout-important">
+        Вывод <strong>A0</strong> микросхемы MCP4725 не оставляем неподключённым.
+        Для используемого варианта ЦАП с рабочим адресом 0x60 он подключён к GND.
+    </div>
+
+    <div class="divider"></div>
+
+    <h2 id="sec-arduino">Проверяем управление с Arduino Nano</h2>
+    <p>Для первого теста используем обычный потенциометр.</p>
+    <p>Его подключаем следующим образом:</p>
+    <ul>
+        <li>один край потенциометра — к 5 В Arduino Nano;</li>
+        <li>второй край — к GND;</li>
+        <li>средний вывод потенциометра — к входу A0 Arduino Nano.</li>
+    </ul>
+    <p>Arduino измеряет напряжение на движке потенциометра встроенным АЦП.</p>
+    <p>
+        Полученное значение преобразуется из диапазона <strong>0…1023</strong> в диапазон <strong>0…4095</strong> для 12-битного MCP4725.
+    </p>
+    <p>В результате:</p>
+    <div class="callout callout-info">
+        Потенциометр → АЦП Arduino → число 0…1023 → преобразование в 0…4095 → I²C → MCP4725 → 0…3,3 В → XTR111 → изменение выходного тока.
+    </div>
+
+    <h2 id="sec-code">Тестовая программа Arduino Nano</h2>
+    <p>
+        Для работы используется стандартная библиотека <strong>Wire.h</strong>, поэтому дополнительные библиотеки устанавливать не нужно.
+    </p>
+
+    <div class="code-wrapper">
+        <button class="copy-btn" type="button" onclick="copyCode(this)">Копировать</button>
+        <pre class="code-block">#include &lt;Wire.h&gt;
+const uint8_t POT_PIN = A0;
+uint8_t dacAddress = 0;
+
+
+/* ==========================================================
+   Проверка наличия устройства на I2C
+   ========================================================== */
+
+bool i2cDevicePresent(uint8_t address){
+    Wire.beginTransmission(address);
+
+    return (Wire.endTransmission() == 0);
+}
+
+
+/* ==========================================================
+   Поиск MCP4725
+   ========================================================== */
+
+bool findDAC(){
+    if (i2cDevicePresent(0x60)){
+        dacAddress = 0x60;
+        return true;
+    }
+    return false;
+}
+/* ==========================================================
+   Запись значения в MCP4725
+
+   value:
+   0 ... 4095
+   ========================================================== */
+
+void setDAC(uint16_t value){
+    value &amp;= 0x0FFF;
+    Wire.beginTransmission(dacAddress);
+    /*
+       Fast Write Mode.
+
+       Первый байт:
+       PD1 = 0
+       PD0 = 0
+       D11...D8
+    */
+
+    Wire.write((value &gt;&gt; 8) &amp; 0x0F);
+    /*
+       Второй байт:
+       D7...D0
+    */
+
+    Wire.write(value &amp; 0xFF);
+    Wire.endTransmission();
+}
+
+
+
+void setup()
+{
+    Serial.begin(115200);
+    Wire.begin();
+    Wire.setClock(100000);
+    delay(200);
+
+    Serial.println();
+    Serial.println("MCP4725 + XTR111 test");
+
+    if (!findDAC()){
+        Serial.println("MCP4725 not found!");
+        while (1){
+            delay(1000);
+        }
+    }
+    Serial.print("MCP4725 address: 0x");
+    Serial.println(dacAddress, HEX);
+    setDAC(0);
+}
+
+void loop(){
+    uint32_t adcSum = 0;
+    /*
+       Небольшое усреднение,
+       чтобы значение потенциометра
+       меньше дрожало.
+    */
+
+    for (uint8_t i = 0; i &lt; 16; i++)    {
+        adcSum += analogRead(POT_PIN);
+    }
+
+    uint16_t adcValue = adcSum / 16;
+    /*
+       Arduino ADC:
+       0 ... 1023
+
+       MCP4725:
+       0 ... 4095
+    */
+    uint16_t dacValue = map(adcValue,0,1023,0,4095);
+    setDAC(dacValue);
+    /*
+       Расчетное напряжение
+       на выходе MCP4725.
+
+       VDD MCP4725 = 3.3 V
+    */
+    float dacVoltage = 3.3f *((float)dacValue / 4095.0f);
+    /*
+       Ориентировочное значение тока.
+
+       Реальный ток обязательно
+       проверяем миллиамперметром
+       после XTR111.
+    */
+    float currentExpected =4.0f +16.0f *((float)dacValue / 4095.0f);
+    Serial.print("ADC = ");
+    Serial.print(adcValue);
+    Serial.print("   DAC = ");
+    Serial.print(dacValue);
+    Serial.print("   Vout = ");
+    Serial.print(dacVoltage,3);
+    Serial.print(" V");
+    Serial.print("   I ~= ");
+    Serial.print(currentExpected,2);
+    Serial.println(" mA");
+    delay(100);
+}</pre>
+    </div>
+
+    <h2>Как работает программа</h2>
+
+    <h3>1. Считываем потенциометр</h3>
+    <div class="code-wrapper">
+        <pre class="code-block">    for (uint8_t i = 0; i &lt; 16; i++)    {
+        adcSum += analogRead(POT_PIN);
+    }
+
+    uint16_t adcValue = adcSum / 16;</pre>
+    </div>
+    <p>
+        Arduino Nano имеет 10-битный АЦП. Программа выполняет 16 измерений на входе A0 и вычисляет их среднее значение,
+        поэтому результат находится в диапазоне от 0 до 1023.
+    </p>
+
+    <h3>2. Преобразуем значение для ЦАП</h3>
+    <div class="code-wrapper">
+        <pre class="code-block">    uint16_t dacValue = map(adcValue,0,1023,0,4095);</pre>
+    </div>
+    <p>MCP4725 является 12-битным ЦАП, поэтому используется диапазон от 0 до 4095.</p>
+
+    <h3>3. Передаем значение по I²C</h3>
+    <div class="code-wrapper">
+        <pre class="code-block">void setDAC(uint16_t value){
+    value &amp;= 0x0FFF;
+    Wire.beginTransmission(dacAddress);
+    /*
+       Fast Write Mode.
+
+       Первый байт:
+       PD1 = 0
+       PD0 = 0
+       D11...D8
+    */
+
+    Wire.write((value &gt;&gt; 8) &amp; 0x0F);
+    /*
+       Второй байт:
+       D7...D0
+    */
+
+    Wire.write(value &amp; 0xFF);
+    Wire.endTransmission();
+}</pre>
+    </div>
+    <p>После получения данных MCP4725 изменяет аналоговое напряжение на выходе VOUT.</p>
+
+    <h3>4. Изменяем ток 4–20 мА</h3>
+    <p>Напряжение с выхода MCP4725 подаем на управляющий вход платы XTR111.</p>
+    <p>
+        При вращении потенциометра значение АЦП Arduino изменяется, вслед за ним изменяется код MCP4725,
+        напряжение на выходе ЦАП и ток на выходе XTR111.
+    </p>
+
+    <div class="callout callout-important">
+        Значение тока, которое выводится программой в Serial Monitor, является только расчетным:
+        4 + 16 × код ЦАП / 4095. Это ожидаемое значение для диапазона 4–20 мА, а не измерение тока.
+        Напряжение Vout также рассчитывается программой, а не измеряется.<br><br>
+        Во время первого запуска реальный ток обязательно измеряем миллиамперметром.
+        По результатам измерений скорректируем коэффициенты и при необходимости ограничим программный диапазон ЦАП.
+    </div>
+
+    <h2 id="sec-startup">Порядок первого запуска</h2>
+    <p><strong>1.</strong> Пока не подключаем XTR111 и проверяем только DC/DC-преобразователь.</p>
+    <p>На выходе питания MCP4725 должно быть около <strong>3,3 В</strong>.</p>
+    <p><strong>2.</strong> Подключаем Arduino Nano к SDA и SCL.</p>
+    <p>В Serial Monitor должен определиться MCP4725 по адресу <strong>0x60</strong>.</p>
+    <p><strong>3.</strong> Вращаем потенциометр и измеряем выход VOUT MCP4725.</p>
+    <p>Напряжение должно плавно изменяться приблизительно от <strong>0 В до 3,3 В</strong>.</p>
+    <p><strong>4.</strong> Соединяем VOUT MCP4725 со входом платы XTR111 и объединяем земли.</p>
+    <p><strong>5.</strong> Включаем миллиамперметр в токовую петлю.</p>
+    <p><strong>6.</strong> Медленно вращаем потенциометр от минимального положения к максимальному и записываем реальные значения:</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Положение</th>
+                <th>Выход ЦАП</th>
+                <th>Ток XTR111</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>Минимум</td><td>около 0 В</td><td>проверяем</td></tr>
+            <tr><td>25%</td><td>около 0,825 В</td><td>проверяем</td></tr>
+            <tr><td>50%</td><td>около 1,65 В</td><td>проверяем</td></tr>
+            <tr><td>75%</td><td>около 2,475 В</td><td>проверяем</td></tr>
+            <tr><td>Максимум</td><td>около 3,3 В</td><td>проверяем</td></tr>
+        </tbody>
+    </table>
+
+    <h2 id="sec-verify">Что будем проверять после сборки</h2>
+    <p>На первом этапе нам важно проверить три отдельных узла:</p>
+    <ul>
+        <li>стабильные 3,3 В после TPS54560;</li>
+        <li>работу MCP4725 по I²C и диапазон VOUT 0…3,3 В;</li>
+        <li>соответствие выходного тока XTR111 напряжению с ЦАП.</li>
+    </ul>
+    <p>
+        После измерений уже можно будет скорректировать программу, чтобы крайние положения потенциометра
+        точно соответствовали <strong>4,00 мА</strong> и <strong>20,00 мА</strong>.
+    </p>
+
+    <section class="videos">
+        <h2>Видео по теме</h2>
+        <ul>
+            <li><a href="https://youtu.be/049I_lkfVgk" target="_blank" rel="noopener noreferrer">Токовый выход 4–20 мА на XTR111: схема, расчёт и настройка | Часть 1</a></li>
+            <li><a href="https://youtu.be/5Q-9zp4VMb4" target="_blank" rel="noopener noreferrer">Токовый выход 4–20 мА на XTR111AIDGQR — часть №2</a></li>
+        </ul>
+    </section>
+</article>
+
+<div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+    function openLightbox(src, alt) {
+        const lb = document.getElementById('lightbox');
+        const img = document.getElementById('lightbox-img');
+        img.src = src;
+        img.alt = alt;
+        lb.classList.add('active');
+    }
+
+    function closeLightbox() {
+        document.getElementById('lightbox').classList.remove('active');
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeLightbox();
+        }
+    });
+
+    function copyCode(btn) {
+        const code = btn.nextElementSibling.innerText;
+        navigator.clipboard.writeText(code).then(function () {
+            const orig = btn.textContent;
+            btn.textContent = 'Скопировано';
+            setTimeout(function () { btn.textContent = orig; }, 1500);
+        });
+    }
+</script>
+
+</body>
+</html>
