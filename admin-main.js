@@ -77,6 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const genBtn = document.getElementById("generate-code-btn");
   if (genBtn) {
     genBtn.onclick = () => {
+      UI.insertCurrentImageSelection();
       const { title, tags, body } = UI.getPostFormData();
       const resolvedBody = resolveImagesToDataUrls(body, UI.getPendingImages());
       const out = document.getElementById("generated-output");
@@ -91,6 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const saveLocalBtn = document.getElementById("save-local-btn");
   if (saveLocalBtn) {
     saveLocalBtn.onclick = async () => {
+      UI.insertCurrentImageSelection();
       const { title, tags, body } = UI.getPostFormData();
       if (!title || !body) {
         UI.setStatus("> ERROR: Заполните заголовок и текст статьи!", "#ff3333");
@@ -121,6 +123,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (publishBtn) {
     publishBtn.onclick = async () => {
       const { repo, filePath, token } = UI.getGitHubConfig();
+      UI.insertCurrentImageSelection();
       const { title, tags, body } = UI.getPostFormData();
 
       if (!repo || !token) {

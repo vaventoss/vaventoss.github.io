@@ -241,6 +241,31 @@ window.AdminUI = {
     return pendingId;
   },
 
+  /** Inserts the currently selected file or URL from the image picker into the post body. */
+  insertCurrentImageSelection() {
+    const altText = this.escapeAttr((this.imgAltInput ? this.imgAltInput.value.trim() : "") || "скрин");
+    let src = "";
+
+    if (this.selectedImage) {
+      src = this.registerPendingImage(this.selectedImage);
+    } else if (this.imgUrlInput && this.imgUrlInput.value.trim()) {
+      src = this.escapeAttr(this.imgUrlInput.value.trim());
+    } else {
+      return false;
+    }
+
+    const needsNewlineBefore = this.bodyTextarea && this.bodyTextarea.value.length > 0 && !this.bodyTextarea.value.endsWith("\n");
+    const prefix = needsNewlineBefore ? "\n" : "";
+    this.insertTextAtCursor(`${prefix}<img src="${src}" alt="${altText}" loading="lazy">\n`);
+
+    this.clearSelectedImage();
+    if (this.imgUrlInput) this.imgUrlInput.value = "";
+    if (this.imgAltInput) this.imgAltInput.value = "";
+    if (this.imgPickerPanel) this.imgPickerPanel.style.display = "none";
+    if (this.imgPickerBtn) this.imgPickerBtn.classList.remove("active");
+    return true;
+  },
+
   escapeAttr(str) {
     return str
       .replace(/&/g, "&amp;")
@@ -313,27 +338,10 @@ window.AdminUI = {
     // Вставка <img> в текст статьи
     if (this.insertImgBtn) {
       this.insertImgBtn.onclick = () => {
-        const altText = this.escapeAttr((this.imgAltInput ? this.imgAltInput.value.trim() : "") || "скрин");
-        let src = "";
-
-        if (this.selectedImage) {
-          src = this.registerPendingImage(this.selectedImage);
-        } else if (this.imgUrlInput && this.imgUrlInput.value.trim()) {
-          src = this.escapeAttr(this.imgUrlInput.value.trim());
-        } else {
+        if (!this.insertCurrentImageSelection()) {
           this.setStatus("> ERROR: Выберите файл или укажите URL картинки!", "#ff3333");
           return;
         }
-
-        const needsNewlineBefore = this.bodyTextarea && this.bodyTextarea.value.length > 0 && !this.bodyTextarea.value.endsWith("\n");
-        const prefix = needsNewlineBefore ? "\n" : "";
-        this.insertTextAtCursor(`${prefix}<img src="${src}" alt="${altText}" loading="lazy">\n`);
-
-        this.clearSelectedImage();
-        if (this.imgUrlInput) this.imgUrlInput.value = "";
-        if (this.imgAltInput) this.imgAltInput.value = "";
-        if (this.imgPickerPanel) this.imgPickerPanel.style.display = "none";
-        if (this.imgPickerBtn) this.imgPickerBtn.classList.remove("active");
         this.setStatus("");
       };
     }
