@@ -18,9 +18,126 @@ body {
 
 header {
   border: 1px solid #1eff00;
-  padding: 15px 20px;
+  padding: 15px 20px 0 20px;
   text-align: right;
   margin-bottom: 20px;
+}
+
+/* Бегущая строка курса валют НБУ в стиле американских новостей */
+.nbu-ticker {
+  display: flex;
+  align-items: stretch;
+  margin: 14px -20px 0 -20px;
+  border-top: 1px solid #1eff00;
+  background-color: #080808;
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: left;
+  overflow: hidden;
+}
+
+.nbu-ticker-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  background-color: #b80000;
+  color: #ffffff;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  border-right: 1px solid #1eff00;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.nbu-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  animation: nbu-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes nbu-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.nbu-ticker-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+}
+
+.nbu-ticker-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+}
+
+.nbu-ticker-track.is-animating {
+  animation: nbu-marquee var(--ticker-duration, 40s) linear infinite;
+}
+
+.nbu-ticker:hover .nbu-ticker-track.is-animating {
+  animation-play-state: paused;
+}
+
+@keyframes nbu-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.nbu-ticker-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.nbu-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 0;
+  white-space: nowrap;
+}
+
+.nbu-ticker-sep {
+  color: #2f6b29;
+  padding: 0 12px;
+  font-weight: bold;
+  user-select: none;
+}
+
+.nbu-ticker-date {
+  color: #ffb000;
+  font-weight: bold;
+}
+
+.nbu-ticker-code {
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.nbu-ticker-name {
+  color: #888888;
+  font-size: 12px;
+}
+
+.nbu-ticker-rate {
+  color: #1eff00;
+  font-weight: bold;
+}
+
+.nbu-ticker-status {
+  color: #ffb000;
+  padding: 7px 14px;
+  white-space: nowrap;
 }
 
 .site-title {

@@ -7,6 +7,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!confirm(`Точно удалить запись "${postTitle}"?`)) return;
 
     const { repo, filePath, token } = UI.getGitHubConfig();
+    const isJsonPost = postElement.dataset.source === "json";
+    const postId = postElement.dataset.postId || "";
+    const targetRemoteFile = isJsonPost
+      ? (filePath.endsWith(".json") ? filePath : "posts.json")
+      : "index.html";
+
     delBtn.disabled = true;
     delBtn.textContent = "[ DELETING... ]";
 
@@ -14,15 +20,22 @@ document.addEventListener("DOMContentLoaded", () => {
       if (repo && token) {
         await Storage.updateGitHubFile(
           repo,
-          filePath,
+          targetRemoteFile,
           token,
           `Delete post: ${postTitle}`,
-          (html) => Storage.removePostFromHTML(html, postTitle)
+          (content) => isJsonPost
+            ? Storage.removePostFromJSON(content, postTitle, postId)
+            : Storage.removePostFromHTML(content, postTitle)
         );
         postElement.remove();
-        alert(`Статья "${postTitle}" удалена из репозитория! Сайт обновится через ~30-60 сек.`);
+        alert(`Статья "${postTitle}" удалена из репозитория (${targetRemoteFile})! Сайт обновится через ~30-60 сек.`);
       } else {
-        await Storage.updateLocalFile((html) => Storage.removePostFromHTML(html, postTitle));
+        await Storage.updateLocalFile((content, fileName) => {
+          if (isJsonPost || (fileName && fileName.endsWith(".json"))) {
+            return Storage.removePostFromJSON(content, postTitle, postId);
+          }
+          return Storage.removePostFromHTML(content, postTitle);
+        }, isJsonPost ? "json" : "any");
         postElement.remove();
         alert(`Статья "${postTitle}" удалена из локального файла!`);
       }
@@ -100,13 +113,19 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       try {
-        UI.setStatus("> ВЫБЕРИТЕ ВАШ ФАЙЛ index.html...", "#ffb000");
+        UI.setStatus("> ВЫБЕРИТЕ ФАЙЛ posts.json (ИЛИ index.html)...", "#ffb000");
         const resolvedBody = resolveImagesToDataUrls(body, UI.getPendingImages());
-        const newPostHTML = Storage.buildPostHTML(title, tags, resolvedBody);
 
-        await Storage.updateLocalFile((html) => Storage.insertPostIntoHTML(html, newPostHTML));
+        await Storage.updateLocalFile((content, fileName) => {
+          if (fileName && fileName.endsWith(".json")) {
+            const record = Storage.buildPostRecord(title, tags, resolvedBody);
+            return Storage.insertPostIntoJSON(content, record);
+          }
+          const newPostHTML = Storage.buildPostHTML(title, tags, resolvedBody);
+          return Storage.insertPostIntoHTML(content, newPostHTML);
+        });
 
-        UI.setStatus("> SAVED! Записано в index.html. Обновите страницу (F5).", "#1eff00");
+        UI.setStatus("> SAVED! Записано в файл. Обновите страницу (F5).", "#1eff00");
         UI.clearPostForm();
       } catch (err) {
         if (err.name !== "AbortError") {
@@ -135,24 +154,26 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      UI.saveSettings(repo, filePath, token);
+      const targetFile = filePath.endsWith(".json") ? filePath : "posts.json";
+      UI.saveSettings(repo, targetFile, token);
       publishBtn.disabled = true;
       UI.setStatus("> CONNECTING TO GITHUB API...", "#ffb000");
 
       try {
         const resolvedBody = await uploadAndResolveGitHubImages(body, UI.getPendingImages(), repo, token);
-        UI.setStatus("> PUBLISHING POST TO GITHUB...", "#ffb000");
-        const newPostHTML = Storage.buildPostHTML(title, tags, resolvedBody);
+        UI.setStatus(`> PUBLISHING POST TO ${targetFile}...`, "#ffb000");
+        const postRecord = Storage.buildPostRecord(title, tags, resolvedBody);
 
         await Storage.updateGitHubFile(
           repo,
-          filePath,
+          targetFile,
           token,
           `Add post: ${title}`,
-          (html) => Storage.insertPostIntoHTML(html, newPostHTML)
+          (raw) => Storage.insertPostIntoJSON(raw, postRecord),
+          { allowCreate: true }
         );
 
-        UI.setStatus("> SUCCESS! Статья отправлена на GitHub. Сайт обновится через ~30-60 сек.", "#1eff00");
+        UI.setStatus(`> SUCCESS! Статья сохранена в ${targetFile} на GitHub. Сайт обновится через ~30-60 сек.`, "#1eff00");
         UI.clearPostForm();
       } catch (err) {
         UI.setStatus(`> FAILED: ${err.message}`, "#ff3333");

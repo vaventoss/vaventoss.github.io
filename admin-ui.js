@@ -37,7 +37,10 @@ window.AdminUI = {
   loadSavedSettings() {
     try {
       if (this.repoInput) this.repoInput.value = localStorage.getItem("gh_repo") || "";
-      if (this.fileInput) this.fileInput.value = localStorage.getItem("gh_file") || "index.html";
+      if (this.fileInput) {
+        const savedFile = localStorage.getItem("gh_file");
+        this.fileInput.value = (!savedFile || savedFile === "index.html") ? "posts.json" : savedFile;
+      }
       if (this.tokenInput) this.tokenInput.value = localStorage.getItem("gh_token") || "";
     } catch (e) {}
   },
@@ -53,7 +56,7 @@ window.AdminUI = {
   getGitHubConfig() {
     return {
       repo: this.repoInput ? this.repoInput.value.trim() : "",
-      filePath: this.fileInput ? (this.fileInput.value.trim() || "index.html") : "index.html",
+      filePath: this.fileInput ? (this.fileInput.value.trim() || "posts.json") : "posts.json",
       token: this.tokenInput ? this.tokenInput.value.trim() : ""
     };
   },
@@ -173,6 +176,14 @@ window.AdminUI = {
     if (urlParams.get("admin") === "1" || savedAdmin) {
       this.enableAdminMode();
     }
+
+    document.addEventListener("posts:rendered", () => {
+      let unlocked = false;
+      try { unlocked = localStorage.getItem("console_admin_unlocked") === "true"; } catch (e) {}
+      if (unlocked || document.getElementById("open-admin-btn")) {
+        this.injectDeleteButtons();
+      }
+    });
 
     // 3. Секретное слово sudo в поиске
     if (this.searchInput) {

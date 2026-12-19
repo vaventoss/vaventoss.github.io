@@ -4,12 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Потужний сайт</title>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 
   <header>
     <h1 class="site-title">Shizuka Arakawa</h1>
+    <div class="nbu-ticker" id="nbu-ticker" aria-label="Курс валют НБУ">
+      <div class="nbu-ticker-badge">
+        <span class="nbu-live-dot" aria-hidden="true"></span>
+        <span>NBU LIVE</span>
+      </div>
+      <div class="nbu-ticker-viewport">
+        <div class="nbu-ticker-track" id="nbu-ticker-track">
+          <span class="nbu-ticker-status">ЗАВАНТАЖЕННЯ КУРСУ НБУ...</span>
+        </div>
+      </div>
+    </div>
   </header>
 
   <div class="layout-grid">
@@ -128,7 +139,7 @@
               </div>
               <div>
                 <label>> FILE_PATH:</label>
-                <input type="text" id="gh-file-input" class="console-input" value="index.html">
+                <input type="text" id="gh-file-input" class="console-input" value="posts.json">
               </div>
             </div>
             <label>> GITHUB_TOKEN (хранится только в вашем браузере):</label>
@@ -149,11 +160,11 @@
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=2"></script>
   <script src="snow.js?v=2"></script>
-  <script src="admin-storage.js?v=2"></script>
-  <script src="admin-ui.js?v=3"></script>
-  <script src="admin-main.js?v=2"></script>
+  <script src="admin-storage.js?v=3"></script>
+  <script src="admin-ui.js?v=4"></script>
+  <script src="admin-main.js?v=3"></script>
 
 </body>
 </html>
