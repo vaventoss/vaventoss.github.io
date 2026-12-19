@@ -511,6 +511,89 @@ footer {
   color: #1eff00;
 }
 
+.mini-btn.active {
+  border-color: #1eff00;
+  background-color: #1eff00;
+  color: #0c0c0c;
+}
+
+/* Панель добавления картинки */
+.img-picker-panel {
+  border: 1px dashed #1eff00;
+  background-color: #080808;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.img-picker-panel.drag-over {
+  background-color: #112211;
+  border-style: solid;
+}
+
+.img-picker-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.img-picker-row .console-input {
+  flex: 1;
+  min-width: 150px;
+}
+
+.file-pick-btn {
+  display: inline-block;
+  color: #ffb000;
+  border-color: #ffb000;
+  white-space: nowrap;
+  padding: 5px 8px;
+}
+
+.file-pick-btn:hover {
+  background-color: #ffb000;
+  color: #0c0c0c;
+}
+
+.insert-img-btn {
+  border-color: #1eff00;
+  color: #1eff00;
+  white-space: nowrap;
+  padding: 5px 10px;
+}
+
+.insert-img-btn:hover {
+  background-color: #1eff00;
+  color: #0c0c0c;
+}
+
+.img-preview-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px dashed #333333;
+  padding-top: 6px;
+}
+
+.img-preview-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border: 1px solid #555555;
+  background-color: #111111;
+}
+
+.img-preview-info {
+  flex: 1;
+  font-size: 12px;
+  color: #999999;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .console-textarea {
   width: 100%;
   box-sizing: border-box;

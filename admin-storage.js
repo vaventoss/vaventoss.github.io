@@ -32,7 +32,13 @@ window.AdminStorage = {
     if (body && !body.startsWith("<")) {
       body = body.split("\n")
         .filter(line => line.trim() !== "")
-        .map(line => `          <p>${this.escapeHTML(line)}</p>`)
+        .map(line => {
+          const trimmed = line.trim();
+          if (/^<(img|div|pre|p|h[1-6]|ul|ol|blockquote|iframe|video)\b/i.test(trimmed)) {
+            return `          ${trimmed}`;
+          }
+          return `          <p>${this.escapeHTML(line)}</p>`;
+        })
         .join("\n");
     } else {
       body = "          " + body;
@@ -136,6 +142,29 @@ window.AdminStorage = {
 
     if (!putRes.ok) {
       throw new Error(`Ошибка сохранения на GitHub (${putRes.status})`);
+    }
+  },
+
+  // Загрузка бинарного файла (картинки) в репозиторий через GitHub API
+  async uploadGitHubBinaryFile(repo, filePath, token, commitMessage, base64Content) {
+    const host = ["api", "github", "com"].join(".");
+    const apiUrl = `https://${host}/repos/${repo}/contents/${filePath}`;
+
+    const putRes = await fetch(apiUrl, {
+      method: "PUT",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github.v3+json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: commitMessage,
+        content: base64Content
+      })
+    });
+
+    if (!putRes.ok) {
+      throw new Error(`Ошибка загрузки ${filePath} на GitHub (${putRes.status})`);
     }
   }
 };

@@ -35,6 +35,41 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Заменяет временные ID картинок на Data URL (для локального сохранения и HTML_CODE)
+  function resolveImagesToDataUrls(body, pendingImages) {
+    let resolved = body;
+    for (const [pendingId, imgData] of Object.entries(pendingImages)) {
+      if (resolved.includes(pendingId)) {
+        resolved = resolved.split(pendingId).join(imgData.dataUrl);
+      }
+    }
+    return resolved;
+  }
+
+  // Загружает использованные картинки на GitHub и заменяет временные ID на пути в репозитории
+  async function uploadAndResolveGitHubImages(body, pendingImages, repo, token) {
+    const usedEntries = Object.entries(pendingImages).filter(([id]) => body.includes(id));
+    let resolved = body;
+
+    for (let i = 0; i < usedEntries.length; i++) {
+      const [pendingId, imgData] = usedEntries[i];
+      const remotePath = `images/${Date.now()}-${i}-${imgData.safeName}`;
+      UI.setStatus(`> UPLOADING IMAGE ${i + 1}/${usedEntries.length}: ${imgData.fileName}...`, "#ffb000");
+
+      await Storage.uploadGitHubBinaryFile(
+        repo,
+        remotePath,
+        token,
+        `Add image: ${imgData.safeName}`,
+        imgData.base64
+      );
+
+      resolved = resolved.split(pendingId).join(remotePath);
+    }
+
+    return resolved;
+  }
+
   // Запускаем интерфейс админки
   UI.init(handleDeletePost);
 
@@ -43,10 +78,11 @@ document.addEventListener("DOMContentLoaded", () => {
   if (genBtn) {
     genBtn.onclick = () => {
       const { title, tags, body } = UI.getPostFormData();
+      const resolvedBody = resolveImagesToDataUrls(body, UI.getPendingImages());
       const out = document.getElementById("generated-output");
       if (out) {
         out.style.display = "block";
-        out.value = Storage.buildPostHTML(title, tags, body);
+        out.value = Storage.buildPostHTML(title, tags, resolvedBody);
       }
     };
   }
@@ -63,7 +99,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       try {
         UI.setStatus("> ВЫБЕРИТЕ ВАШ ФАЙЛ index.html...", "#ffb000");
-        const newPostHTML = Storage.buildPostHTML(title, tags, body);
+        const resolvedBody = resolveImagesToDataUrls(body, UI.getPendingImages());
+        const newPostHTML = Storage.buildPostHTML(title, tags, resolvedBody);
 
         await Storage.updateLocalFile((html) => Storage.insertPostIntoHTML(html, newPostHTML));
 
@@ -100,7 +137,9 @@ document.addEventListener("DOMContentLoaded", () => {
       UI.setStatus("> CONNECTING TO GITHUB API...", "#ffb000");
 
       try {
-        const newPostHTML = Storage.buildPostHTML(title, tags, body);
+        const resolvedBody = await uploadAndResolveGitHubImages(body, UI.getPendingImages(), repo, token);
+        UI.setStatus("> PUBLISHING POST TO GITHUB...", "#ffb000");
+        const newPostHTML = Storage.buildPostHTML(title, tags, resolvedBody);
 
         await Storage.updateGitHubFile(
           repo,

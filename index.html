@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Потужний сайт</title>
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 
@@ -54,6 +54,11 @@
           <img src="gifs/acab2.gif" alt="acab2.gif" width="88" height="31">
           <img src="gifs/acab3.gif" alt="acab3.gif" width="88" height="31">
           <img src="gifs/acab4.gif" alt="acab4.gif" width="88" height="31">
+		  <img src="gifs/acab5.gif" alt="acab5.gif" width="88" height="31">
+          <img src="gifs/acab6.gif" alt="acab6.gif" width="88" height="31">
+          <img src="gifs/acab7.gif" alt="acab7.gif" width="88" height="31">
+		  <img src="gifs/acab8.gif" alt="acab8.gif" width="88" height="31">
+          <img src="gifs/acab9.gif" alt="acab9.gif" width="88" height="31">
         </div>
       </section>
     </aside>
@@ -85,8 +90,28 @@
           <div class="toolbar-btns">
             <button type="button" class="mini-btn" data-insert="<p></p>">[+P]</button>
             <button type="button" class="mini-btn" data-insert="<pre><code>&#10;код&#10;</code></pre>">[+CODE]</button>
-            <button type="button" class="mini-btn" data-insert='<img src="img.png" alt="скрин" loading="lazy">'>[+IMG]</button>
+            <button type="button" id="toggle-img-picker-btn" class="mini-btn">[+IMG]</button>
             <button type="button" class="mini-btn" data-insert='<div class="yt-video" data-id="ID_ВИДЕО"></div>'>[+YT]</button>
+          </div>
+        </div>
+
+        <!-- Панель добавления картинки -->
+        <div id="img-picker-panel" class="img-picker-panel" style="display: none;">
+          <div class="img-picker-row">
+            <label class="mini-btn file-pick-btn">
+              [ + ВЫБРАТЬ ФАЙЛ ]
+              <input type="file" id="img-file-input" accept="image/*" hidden>
+            </label>
+            <input type="text" id="img-url-input" class="console-input" placeholder="или вставьте URL / путь к картинке...">
+          </div>
+          <div class="img-picker-row">
+            <input type="text" id="img-alt-input" class="console-input" placeholder="Alt-текст (по умолчанию: скрин)">
+            <button type="button" id="insert-img-btn" class="mini-btn insert-img-btn">[ ВСТАВИТЬ ]</button>
+          </div>
+          <div id="img-preview-box" class="img-preview-box" style="display: none;">
+            <img id="img-preview-thumb" class="img-preview-thumb" alt="preview">
+            <span id="img-preview-info" class="img-preview-info"></span>
+            <button type="button" id="clear-img-btn" class="mini-btn">[ X ]</button>
           </div>
         </div>
         <textarea id="post-body-input" class="console-textarea" rows="5" placeholder="Пишите обычный текст (абзацы создадутся сами) или используйте кнопки тегов выше..."></textarea>
@@ -125,9 +150,9 @@
 
   <script src="script.js"></script>
   <script src="snow.js?v=2"></script>
-  <script src="admin-storage.js"></script>
-  <script src="admin-ui.js?v=2"></script>
-  <script src="admin-main.js"></script>
+  <script src="admin-storage.js?v=2"></script>
+  <script src="admin-ui.js?v=3"></script>
+  <script src="admin-main.js?v=2"></script>
 
 </body>
 </html>
